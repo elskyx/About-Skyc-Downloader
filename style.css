@@ -163,22 +163,31 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   .actions {display:grid;justify-content:stretch}
   .actions::before {display:none}
 }
+.actions .cli,#creator a {text-decoration:underline;text-decoration-color:transparent}
 @media(hover:hover) {
-  .bar a:hover,.cli:hover,summary:hover,dialog a:hover {color:var(--accent)}
-  .bar button:hover {background:var(--soft)}
-  figcaption button[aria-pressed=false]:hover {color:var(--ink)}
-  .cli:hover,.options a:hover,#creator a:hover {text-decoration:underline}
-  .screen button:hover {outline:2px solid var(--accent)}
+  .bar a:hover,summary:hover,dialog a:hover {color:var(--accent)}
+  .bar button:hover,dialog form button:hover {background:var(--soft)}
+  .action:not(.secondary):hover {background:#ffa782}
+  .secondary:hover,.repo:hover {background:color-mix(in srgb,var(--soft),var(--ink) 8%)}
+  figcaption button[aria-pressed=false]:hover,#cli button:hover {color:var(--ink)}
+  .actions .cli:hover,#creator a:hover {text-decoration-color:currentColor}
+  .options a:hover,#release:hover {color:var(--ink)}
+  .screen button:hover:not(:focus-visible) {outline-color:var(--accent)}
+}
+.action:not(.secondary):active {background:#e78360}
+.secondary:active,.repo:active,.bar button:active,dialog form button:active {
+  background:color-mix(in srgb,var(--soft),var(--ink) 15%);
 }
 @media(prefers-reduced-motion:no-preference) {
-  .action,button {transition:transform .18s}
-  .action:hover,.screen button:hover {transform:translateY(-3px)}
-  button:not(#zoom):active,.action:active {transform:scale(.98)}
+  :is(.bar,main,dialog) :is(a,button,summary) {
+    transition:background-color 180ms ease-out,color 160ms ease-out,text-decoration-color 160ms ease-out;
+  }
+  .screen button:not(:focus-visible) {transition:outline-color 180ms ease-out}
+  :is(.bar,main,dialog) :is(a,button,summary):active {transition-duration:70ms}
   #viewer[open] {animation:arrive .2s both}
   @keyframes arrive {from {opacity:0;transform:translateY(16px)}}
-  .intro>*,.bar,.screen,figcaption,details[open] p {animation:arrive .5s both}
+  .intro h1,.intro p,.screen,details[open] p {animation:arrive .5s both}
   .intro p,.screen {animation-delay:.08s}
-  .actions,.cli,figcaption {animation-delay:.15s}
 }
 .brand-logo-frame {
   width: 36px;
