@@ -50,7 +50,23 @@ button {min-width:44px;display:grid;place-items:center;padding:0;border-radius:5
 dialog {margin:0 0 auto auto;width:min(392px,100%);max-width:100%;max-height:100dvh;border:0;padding:16px 24px 32px;background:var(--paper);color:var(--ink)}
 dialog::backdrop {background:#1119}
 dialog button {margin-left:auto;font-size:2rem}
-dialog a {display:block;padding:10px 0;font-size:1.25rem}
+#menu {
+  width:min(360px,92vw);
+  padding:12px 16px max(20px,env(safe-area-inset-bottom));
+  border-bottom-left-radius:22px;
+}
+#menu form,#menu a {display:flex;align-items:center;justify-content:space-between}
+#menu form {padding-left:14px;margin-bottom:10px;color:var(--muted)}
+#menu button {background:var(--soft);color:var(--ink)}
+#menu a {padding:12px 14px;min-height:52px;border-radius:12px;font-size:1.05rem;letter-spacing:-.02em}
+#menu a:not(.repo)::after {
+  content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;
+  transform:rotate(-45deg);margin-right:5px;
+}
+#menu a:is(:hover,:focus-visible,:active) {color:var(--accent);background:var(--soft)}
+#menu .repo {margin-top:14px;justify-content:center;background:var(--ink);color:var(--paper)}
+#menu .repo:active {background:var(--accent)}
+
 body:has(dialog[open]) {overflow:hidden}
 .split {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:var(--gap)}
 h1,h2 {font:400 clamp(3rem,6.9vw,100px)/.97 'Instrument Serif',Georgia,serif;letter-spacing:-.045em;margin:0;text-wrap:balance}
@@ -93,8 +109,18 @@ figure {margin:0;min-width:0}
 .desktop {width:90%;top:0;left:0;border-radius:3% / 4%;outline:1px solid #ffffff30}
 .phone {width:25%;right:0;bottom:0;border:clamp(2px,.38vw,6px) solid #252525;border-radius:14% / 7%;outline:1px solid #ffffff46}
 figcaption {justify-content:center;gap:2px;margin:20px auto 0;font-size:.875rem;width:fit-content;max-width:100%;padding:4px;border-radius:32px;background:var(--soft)}
-figcaption button {padding:0 clamp(10px,3vw,18px);border-radius:32px;color:var(--muted);font-weight:700}
-figcaption [aria-pressed=true] {background:var(--ink);color:var(--paper)}
+figcaption button {border-radius:32px;color:var(--muted);font-weight:700}
+figcaption {position:relative;isolation:isolate}
+figcaption button {width:clamp(116px,40vw,166px);padding:0 4px}
+figcaption::before {
+  content:"";position:absolute;inset:4px auto 4px 4px;
+  width:calc(50% - 5px);border-radius:inherit;background:var(--ink);z-index:-1;
+}
+figcaption:has(button:last-child[aria-pressed=true])::before {transform:translateX(calc(100% + 2px))}
+figcaption [aria-pressed=true] {color:var(--paper)}
+@media(max-width:380px) {
+  figcaption button {font-size:.8rem}
+}
 .services {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .services a {display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;text-decoration:none;font-weight:700;color:var(--muted)}
 .services a:last-child,.services a:hover {color:var(--accent)}
@@ -106,7 +132,6 @@ figcaption [aria-pressed=true] {background:var(--ink);color:var(--paper)}
 @media(max-width:580px) {
   .services {grid-template-columns:repeat(2,1fr);gap:4px;font-size:.9rem}
   .services a:not(:last-child) {justify-content:start;padding-left:9%}
-  figcaption button {padding:0 12px}
 }
 section {padding-block:var(--space)}
 .split {align-items:start}
@@ -195,6 +220,19 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   }
   .screen button:not(:focus-visible) {transition:outline-color 180ms ease-out}
   :is(.bar,main,dialog) :is(a,button,summary):active {transition-duration:70ms}
+  #menu {
+    transition:transform 220ms cubic-bezier(.2,.75,.25,1),opacity 160ms ease,
+      display 220ms allow-discrete,overlay 220ms allow-discrete;
+  }
+  #menu::backdrop {transition:background-color 180ms ease,display 220ms allow-discrete,overlay 220ms allow-discrete}
+  #menu:not([open]) {transform:translateX(100%);opacity:0}
+  #menu:not([open])::backdrop {background:transparent}
+  @starting-style {
+    #menu[open] {transform:translateX(100%);opacity:0}
+    #menu[open]::backdrop {background:transparent}
+  }
+  figcaption::before {transition:transform 230ms cubic-bezier(.25,.8,.25,1)}
+  figcaption button {transition:color 120ms ease 30ms}
   #viewer[open] {animation:arrive .2s both}
   @keyframes arrive {from {opacity:0;transform:translateY(16px)}}
   .intro h1,.intro p,.screen,details[open] p {animation:arrive .5s both}
