@@ -9,7 +9,8 @@
   --border-subtle:#333;
   --gap:clamp(16px,4vw,72px);
   --space:clamp(56px,8vw,126px);
-  scroll-padding-top:24px;
+  --bar-height:80px;
+  scroll-padding-top:calc(var(--bar-height) + 16px);
 }
 :root[data-theme=dark] {
   color-scheme:dark;
@@ -27,9 +28,18 @@ button {min-width:44px;display:grid;place-items:center;padding:0;border-radius:5
 :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 .wrap {width:min(1320px,100% - 2 * var(--gap));margin-inline:auto}
 .skip {position:absolute;left:16px;top:-100px;background:var(--paper);padding:10px;z-index:3}
-.skip:focus {top:12px}
+.skip:focus {position:fixed;top:12px;z-index:4}
 .bar,.bar a,.actions,.action,.filters,figcaption,#cli>div,summary {display:flex;align-items:center}
-.bar {min-height:80px;gap:14px}
+.bar {
+  position:sticky;
+  top:0;
+  z-index:3;
+  min-height:var(--bar-height);
+  gap:14px;
+  width:100%;
+  padding-inline:max(var(--gap), (100% - 1320px) / 2);
+  background:var(--paper);
+}
 .bar a,.action,dialog a,.cli {text-decoration:none;font-weight:700;min-height:44px}
 .brand {gap:10px;font-size:1.2rem;letter-spacing:-.05em;margin-right:auto}
 #links {display:flex;gap:clamp(16px,2.5vw,42px);margin-right:2vw}
@@ -131,7 +141,8 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   #links,.bar .repo {display:none}
   #nav-hamburger {display:grid}
   .directory {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bar {gap:4px;min-height:72px}
+  :root {--bar-height:72px}
+  .bar {gap:4px}
   .action {padding:0 16px;min-height:50px;gap:8px}
 }
 @media(max-width:760px) {
@@ -143,7 +154,7 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   figure {width:min(100%,530px);margin:auto}
   .intro p {margin:18px auto 22px;max-width:40ch}
   .intro {max-width:540px;min-width:0}
-  .bar {min-height:64px}
+  :root {--bar-height:64px}
 }
 @media(max-width:580px) {
   .directory {grid-template-columns:minmax(0,1fr)}
