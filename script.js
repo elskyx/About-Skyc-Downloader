@@ -5,9 +5,7 @@ function setTheme(dark) {
   toggle.setAttribute('aria-pressed', String(dark));
   document.querySelector('#meta-theme-color').content = dark ? '#151513' : '#faf9f5';
 }
-let theme;
-try { theme = localStorage.getItem('skyc_landing_theme'); } catch {}
-setTheme(theme ? theme === 'dark' : true);
+setTheme(root.dataset.theme === 'dark');
 toggle.onclick = () => {
   setTheme(root.dataset.theme !== 'dark');
   try { localStorage.setItem('skyc_landing_theme', root.dataset.theme); } catch {}
@@ -29,31 +27,80 @@ matchMedia('(max-width: 1000px)').onchange = event => {
   }
 };
 
-// Rendered from elskyx/Skyc-Downloader public/ at 8bc6598.
-const previews = [
-  ['windows', 'android', 'Home', 'Home'],
-  ['preferences', 'vault', 'Preferences', 'Media Vault']
-];
-const previewButtons = document.querySelectorAll('figcaption button');
-previewButtons.forEach((button, current) => {
-  button.onclick = () => {
-    previewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    const [desktop, phone, desktopView, phoneView] = previews[current];
-    const desktopImage = document.querySelector('.screen .desktop img');
-    const phoneImage = document.querySelector('.screen .phone img');
-    desktopImage.src = 'assets/snapshots/' + desktop + '.png';
-    phoneImage.src = 'assets/snapshots/' + phone + '.png';
-    desktopImage.alt = 'Skyc on Windows, ' + desktopView;
-    phoneImage.alt = 'Skyc on Android, ' + phoneView;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const navLinks = [...document.querySelectorAll('#links a, #menu a[href^="#"]')];
+const sections = [...document.querySelectorAll('main section')];
+const header = document.querySelector('.bar');
+let activeSection;
+function updateNav() {
+  header.classList.toggle('scrolled', scrollY > 8);
+  const line = header.offsetHeight + 48;
+  const current = sections.find(section => {
+    const rect = section.getBoundingClientRect();
+    return rect.top <= line && rect.bottom > line;
+  })?.id;
+  if (current === activeSection) return;
+  activeSection = current;
+  for (const link of navLinks) {
+    if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll', updateNav, { passive: true });
+addEventListener('resize', updateNav);
+updateNav();
+
+// Keep both devices on the same view, even when a request is slow or interrupted.
+const previewButtons = [...document.querySelectorAll('figcaption button')];
+const devices = [...document.querySelectorAll('.screen button')];
+const previewStatus = document.querySelector('#preview-status');
+let pendingPreview = 0;
+async function selectPreview(index) {
+  const request = ++pendingPreview;
+  previewStatus.textContent = '';
+  if (previewButtons[index].getAttribute('aria-pressed') === 'true') return;
+  const images = devices.map(device => device.querySelectorAll('img')[index]);
+  const loading = setTimeout(() => {
+    if (request === pendingPreview) previewStatus.textContent = 'Loading preview…';
+  }, 200);
+  try {
+    await Promise.all(images.map(image => {
+      if (image.complete && !image.naturalWidth) image.src = image.src;
+      return image.decode();
+    }));
+  } catch {
+    if (request === pendingPreview) previewStatus.textContent = 'Preview unavailable. Select the view to retry.';
+    return;
+  } finally {
+    clearTimeout(loading);
+  }
+  if (request !== pendingPreview) return;
+  previewStatus.textContent = '';
+  previewButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  devices.forEach(device => {
+    device.querySelectorAll('img').forEach((image, i) => {
+      if (i === index) image.removeAttribute('aria-hidden');
+      else image.setAttribute('aria-hidden', 'true');
+    });
+  });
+}
+previewButtons.forEach((button, index) => {
+  button.onclick = () => selectPreview(index);
+  button.onkeydown = event => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
+    previewButtons[next].focus();
+    selectPreview(next);
   };
 });
 
 const viewer = document.querySelector('#viewer');
 const zoom = document.querySelector('#zoom');
 const enlarged = zoom.querySelector('img');
-for (const button of document.querySelectorAll('.screen button')) {
+for (const button of devices) {
   button.onclick = () => {
-    const image = button.querySelector('img');
+    const image = button.querySelector('img:not([aria-hidden])');
     enlarged.src = image.src;
     enlarged.alt = image.alt;
     zoom.style.setProperty('--native', (image.naturalWidth || image.width) + 'px');
@@ -78,6 +125,8 @@ for (const dialog of [viewer, menu]) {
 }
 
 const services = document.querySelector('.services');
+const serviceWindow = services.querySelector('.service-window');
+const serviceRow = services.querySelector('.service-row');
 for (const name of ['YouTube', 'Instagram', 'TikTok', 'Spotify', 'Pinterest', 'Reddit']) {
   const item = Array.from(document.querySelectorAll('.platform-card')).find(card =>
     card.querySelector('summary').textContent.trim().startsWith(name));
@@ -86,30 +135,62 @@ for (const name of ['YouTube', 'Instagram', 'TikTok', 'Spotify', 'Pinterest', 'R
   item.id = name.toLowerCase();
   link.href = '#' + item.id;
   link.append(item.querySelector('svg').cloneNode(true), name);
-  link.onclick = () => {
-    search.value = media.value = '';
-    filterPlatforms();
-    item.open = true;
-  };
-  services.insertBefore(link, services.lastElementChild);
+  serviceRow.append(link);
 }
 
+// Two identical runs share the same timing, so the seam stays outside the viewport.
+const repeat = serviceRow.cloneNode(true);
+repeat.setAttribute('aria-hidden', 'true');
+for (const link of repeat.querySelectorAll('a')) link.tabIndex = -1;
+serviceWindow.append(repeat);
+serviceWindow.onclick = event => {
+  const link = event.target.closest('a');
+  if (link) revealPlatform(document.getElementById(link.hash.slice(1)));
+};
+new IntersectionObserver(([entry]) => {
+  services.classList.toggle('in-view', entry.isIntersecting);
+}).observe(services);
+
 const search = document.querySelector('#platformSearchInput');
-const media = document.querySelector('.filters select');
+const media = document.querySelector('.filters fieldset');
+const reset = document.querySelector('#reset');
+function clearFilters() {
+  search.value = '';
+  media.querySelector('input').checked = true;
+  filterPlatforms();
+}
+function revealPlatform(item) {
+  clearFilters();
+  item.open = true;
+}
+reset.onclick = () => {
+  clearFilters();
+  search.focus();
+};
 function filterPlatforms() {
   let count = 0;
+  const category = media.querySelector(':checked').value;
   const query = search.value.trim().toLowerCase();
   for (const item of document.querySelectorAll('.platform-card')) {
-    item.hidden = !item.dataset.category.includes(media.value) ||
+    item.hidden = !item.dataset.category.includes(category) ||
       !item.textContent.toLowerCase().includes(query);
     if (!item.hidden) count++;
   }
+  reset.hidden = !category && !search.value;
   document.querySelector('#count').textContent = count
     ? count + (count === 1 ? ' platform' : ' platforms')
     : 'No matches. Try another name or media type.';
 }
 search.oninput = media.onchange = filterPlatforms;
 filterPlatforms();
+function openLinkedPlatform() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target?.matches('.platform-card')) return;
+  revealPlatform(target);
+  target.scrollIntoView({ block: 'start' });
+}
+addEventListener('hashchange', openLinkedPlatform);
+openLinkedPlatform();
 
 for (const button of document.querySelectorAll('#cli button')) {
   button.onclick = async () => {
@@ -117,6 +198,12 @@ for (const button of document.querySelectorAll('#cli button')) {
     try {
       await navigator.clipboard.writeText(button.previousElementSibling.textContent);
       status.textContent = 'Command copied.';
+      clearTimeout(button.resetTimer);
+      button.textContent = 'Copied';
+      button.resetTimer = setTimeout(() => {
+        button.textContent = 'Copy';
+        if (status.textContent === 'Command copied.') status.textContent = '';
+      }, 1800);
     } catch {
       status.textContent = 'Select the command and copy it manually.';
     }
@@ -158,11 +245,17 @@ for (const button of document.querySelectorAll('#cli button')) {
     const backToTopBtn = document.getElementById('hwf-back-to-top');
     if (backToTopBtn) {
       backToTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelector('.brand').focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
       });
     }
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let reduced = motion.matches;
+    motion.addEventListener('change', () => {
+      reduced = motion.matches;
+      layout();
+      wake();
+    });
     let w = 0;
     let h = 0;
     let dpr = 1;
@@ -380,6 +473,7 @@ for (const button of document.querySelectorAll('#cli button')) {
     }
 
     root.addEventListener('pointermove', (e) => {
+      if (reduced) return;
       const p = toLocal(e);
       px = p[0];
       py = p[1];
@@ -424,24 +518,70 @@ for (const button of document.querySelectorAll('#cli button')) {
     wake();
   })();
 
-// Echo the halftone footer along the lower edge of the hero.
+// A slow travelling ripple in the same halftone pattern as the footer.
 const wave = document.querySelector('#wave');
-new ResizeObserver(() => {
-  const {clientWidth: w, clientHeight: h} = wave;
-  const scale = Math.min(devicePixelRatio, 2);
-  wave.width = w * scale;
-  wave.height = h * scale;
-  const ctx = wave.getContext('2d');
-  ctx.scale(scale, scale);
+const waveContext = wave.getContext('2d');
+let waveWidth = 0;
+let waveHeight = 0;
+let waveVisible = false;
+let waveFrame = 0;
+let lastPaint = 0;
+let phase = 0;
+
+function drawWave() {
+  const ctx = waveContext;
+  const w = waveWidth;
+  const h = waveHeight;
+  const gap = w < 700 ? 6 : 8;
+  ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = '#df7953';
-  for (let x = 0; x < w; x += 8) {
-    const edge = Math.abs(2 * x / w - 1);
-    for (let row = 0; row < 32; row++) {
-      const y = h * .28 + row * h / 65 + Math.sin(row / 10 + x / 145) * h * .17;
-      ctx.globalAlpha = Math.sin(row * Math.PI / 32) * (.12 + edge ** 3 * .58);
-      ctx.beginPath();
-      ctx.arc(x, y, 1.35, 0, Math.PI * 2);
-      ctx.fill();
+  // Batch each row into a single fill, keeping the dot spacing constant.
+  for (let row = 1; row < 37; row++) {
+    const t = row / 37;
+    const radius = gap * (.09 + .09 * t);
+    const offset = t * 1.9 + .44 * Math.sin(phase + t * 2);
+    ctx.globalAlpha = Math.sin(Math.PI * t) * .78;
+    ctx.beginPath();
+    for (let x = 0; x < w; x += gap) {
+      const u = x / w;
+      const ripple = .065 * Math.sin(phase * 1.5 - u * 10 + t);
+      const y = h * (.48 + .22 * Math.sin(u * 10.5 + offset - 2.7) + .39 * (t - .5) + ripple);
+      ctx.moveTo(x + radius, y);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
     }
+    ctx.fill();
   }
+}
+
+function animateWave(now) {
+  if (!lastPaint || now - lastPaint >= 1000 / 30 - 1) {
+    if (lastPaint) phase += Math.min(80, now - lastPaint) * .00055;
+    lastPaint = now;
+    drawWave();
+  }
+  waveFrame = requestAnimationFrame(animateWave);
+}
+
+function syncWave() {
+  cancelAnimationFrame(waveFrame);
+  lastPaint = 0;
+  if (waveVisible && !document.hidden && !motion.matches) {
+    waveFrame = requestAnimationFrame(animateWave);
+  }
+}
+
+new ResizeObserver(() => {
+  waveWidth = wave.clientWidth;
+  waveHeight = wave.clientHeight;
+  const scale = Math.min(devicePixelRatio, 1.5);
+  wave.width = waveWidth * scale;
+  wave.height = waveHeight * scale;
+  waveContext.scale(scale, scale);
+  drawWave();
 }).observe(wave);
+new IntersectionObserver(([entry]) => {
+  waveVisible = entry.isIntersecting;
+  syncWave();
+}).observe(wave);
+document.addEventListener('visibilitychange', syncWave);
+motion.addEventListener('change', syncWave);
