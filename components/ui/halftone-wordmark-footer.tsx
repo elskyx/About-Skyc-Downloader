@@ -488,7 +488,7 @@ export default function HalftoneWordmarkFooter({
       </div>
       <div className="hwf-rule">
         <div className="hwf-copyright-bottom" style={{ fontSize: "0.78rem", opacity: 0.75 }}>
-          &copy; 2026 Skyc Project &bull; <strong style={{ color: "var(--hwf-warm, #D97757)", fontWeight: 600, display: "inline" }}>ELSKYX W/ ANTIGRAVITY</strong> &bull; Free &amp; Open Source (GPL-3.0)
+          &copy; 2026 Skyc Project &bull; <strong style={{ color: "var(--hwf-warm, #D97757)", fontWeight: 600, display: "inline" }}>elskyx</strong> &bull; Free &amp; Open Source (GPL-3.0)
         </div>
         {backToTop ? (
           <button type="button" className="hwf-up" onClick={toTop}>

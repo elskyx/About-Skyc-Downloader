@@ -55,11 +55,19 @@ const previewButtons = [...document.querySelectorAll('figcaption button')];
 const devices = [...document.querySelectorAll('.screen button')];
 const previewStatus = document.querySelector('#preview-status');
 let pendingPreview = 0;
+// The second view waits until the page has loaded, or until someone asks for it.
+function loadPreview(image) {
+  if (!image.dataset.src) return;
+  image.src = image.dataset.src;
+  delete image.dataset.src;
+}
+addEventListener('load', () => document.querySelectorAll('.screen img[data-src]').forEach(loadPreview));
 async function selectPreview(index) {
   const request = ++pendingPreview;
   previewStatus.textContent = '';
   if (previewButtons[index].getAttribute('aria-pressed') === 'true') return;
   const images = devices.map(device => device.querySelectorAll('img')[index]);
+  images.forEach(loadPreview);
   const loading = setTimeout(() => {
     if (request === pendingPreview) previewStatus.textContent = 'Loading preview…';
   }, 200);
