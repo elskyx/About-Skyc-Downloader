@@ -1,4 +1,10 @@
 * {box-sizing:border-box}
+/* Registered tokens so the theme switch cross-fades instead of snapping. */
+@property --paper {syntax:'<color>';inherits:true;initial-value:#faf9f5}
+@property --ink {syntax:'<color>';inherits:true;initial-value:#1a1916}
+@property --muted {syntax:'<color>';inherits:true;initial-value:#534f48}
+@property --soft {syntax:'<color>';inherits:true;initial-value:#eeece5}
+@property --accent {syntax:'<color>';inherits:true;initial-value:#a03818}
 :root {
   --paper:#faf9f5;
   --ink:#1a1916;
@@ -337,7 +343,10 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   background:color-mix(in srgb,var(--soft),var(--ink) 15%);
 }
 @media(prefers-reduced-motion:no-preference) {
-  :root {scroll-behavior:smooth}
+  :root {
+    scroll-behavior:smooth;
+    transition:--paper var(--speed) ease,--ink var(--speed) ease,--muted var(--speed) ease,--soft var(--speed) ease,--accent var(--speed) ease;
+  }
   body,.bar,.band,fieldset label,.search,figcaption,#cli>div,dialog,
   :is(.bar,main,dialog) :is(a,button,summary) {
     transition:background-color var(--speed) ease-out,color 160ms ease-out,
@@ -355,6 +364,10 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   main figcaption button {transition:none}
 
   summary::after {transition:transform 260ms var(--ease),background-size var(--speed) var(--ease)}
+  /* One authored arrival for the hero: copy first, showcase a beat later. */
+  .hero .intro {animation:rise 640ms var(--ease) both}
+  .hero figure {animation:rise 640ms var(--ease) 90ms both}
+  @keyframes rise {from {opacity:0;translate:0 14px}}
   @supports (interpolate-size:allow-keywords) {
     details {interpolate-size:allow-keywords}
     details::details-content {
