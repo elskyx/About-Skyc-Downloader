@@ -66,6 +66,11 @@ button {min-width:44px;display:grid;place-items:center;padding:0;border-radius:5
 .bar .repo svg {width:16px;height:16px}
 .bar svg,.action svg {width:21px;height:21px}
 .bar svg,.repo svg,.android {fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* Light theme: platform marks wear their own colours. The Android eyes take the background's. */
+:root:not([data-theme=dark]) svg.android {color:#3ddc84}
+:root:not([data-theme=dark]) svg.windows {color:#0078d4}
+:root:not([data-theme=dark]) svg.android path:last-child {stroke:var(--paper)}
+:root:not([data-theme=dark]) .action svg.android path:last-child {stroke:var(--ink)}
 [data-theme=light] #theme-toggle svg:last-child,[data-theme=dark] #theme-toggle svg:first-child,#nav-hamburger,[hidden] {display:none}
 .repo {padding:0 20px;background:var(--soft);border-radius:100px}
 dialog {margin:0 0 auto auto;width:min(392px,100%);max-width:100%;max-height:100dvh;border:0;padding:16px 24px 32px;background:var(--paper);color:var(--ink)}
@@ -286,8 +291,6 @@ details.faq-item.closing>summary {color:inherit}
 #cli button {flex:none;min-width:60px;border-radius:8px;color:var(--accent);font-weight:700}
 code {overflow-wrap:anywhere;font-size:.94rem}
 #cli code {font-size:.86rem}
-#creator {padding-top:0}
-#creator a {color:var(--accent);text-decoration:none}
 @media(max-width:1120px) {
   .verb {display:none}
 }
@@ -353,14 +356,14 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   .actions {display:grid;justify-content:stretch}
   .actions::before {display:none}
 }
-.actions .cli,#creator a {text-decoration:underline;text-decoration-color:transparent}
+.actions .cli {text-decoration:underline;text-decoration-color:transparent}
 @media(hover:hover) {
   .bar a:hover,#links a:hover,summary:hover,dialog a:hover {color:var(--accent)}
   .bar button:hover,dialog form button:hover {background:var(--soft)}
   .action:not(.secondary):hover {background:#ffa782}
   .secondary:hover,.repo:hover {background:color-mix(in srgb,var(--soft),var(--ink) 8%)}
   figcaption button[aria-pressed=false]:hover,#cli button:hover {color:var(--ink)}
-  .actions .cli:hover,#creator a:hover {text-decoration-color:currentColor}
+  .actions .cli:hover {text-decoration-color:currentColor}
   #release:hover {color:var(--ink)}
   .options footer a:hover {background:color-mix(in srgb,var(--soft),var(--ink) 8%)}
   .options footer a:first-child:hover {background:#ffa782}
