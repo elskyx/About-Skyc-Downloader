@@ -248,19 +248,44 @@ details[open]>summary::after {background-size:100% 2px,2px 0;transform:rotate(18
 details[open] summary {color:var(--accent)}
 summary svg {width:24px;height:24px;flex:none}
 details p {padding:0 0 20px;overflow-wrap:anywhere}
+/* FAQ: a chevron instead of the plus. script.js animates the answer's height. */
+details.faq-item>summary::after {
+  width:9px;height:9px;margin-right:4px;background:none;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);
+}
+details.faq-item[open]:not(.closing)>summary::after {transform:translateY(2px) rotate(225deg)}
+details.faq-item.closing>summary {color:inherit}
+.faq-answer {overflow:clip}
 #architecture p+p {margin-top:18px}
-.options>div {scroll-margin-top:clamp(16px,8vh,80px);padding-block:22px;border-bottom:1px solid var(--rule)}
-.options>div:first-child {padding-top:0}
-.options a {margin-top:0;gap:6px}
+.get-head {text-align:center}
+.get-head p {margin-top:18px}
+#release {margin:0}
+.options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin-top:36px}
+.options>article {
+  display:flex;flex-direction:column;min-width:0;padding:clamp(18px,2vw,28px);
+  background:var(--paper);border:1px solid var(--rule);border-radius:22px;
+  scroll-margin-top:clamp(16px,8vh,80px);
+}
+.options>article>svg {width:32px;height:32px;flex:none;margin-bottom:16px}
 .options h3 {margin-bottom:2px}
-.options>div:target a {text-decoration:underline}
-#cli>div {border-radius:12px}
-#cli [role=status] {display:block;margin-top:8px;font-size:.9rem;color:var(--muted);min-height:1.6em}
-#cli button {min-width:64px;border-radius:6px}
-.options>div:target h3 {color:var(--accent)}
-#cli>div {background:var(--paper);padding:8px 14px;justify-content:space-between;gap:8px;margin-top:8px}
+.options>article>p {margin-bottom:20px;font-size:.94rem}
+.options footer {display:grid;gap:8px}
+.options footer a {
+  justify-content:center;min-height:50px;margin:0;padding:0 18px;border-radius:100px;
+  background:var(--soft);color:var(--ink);text-decoration:none;
+}
+.options footer a:first-child {background:var(--orange);color:var(--on-orange)}
+.options>article:target {border-color:var(--accent)}
+.options>article:target h3 {color:var(--accent)}
+#cli>div {border-radius:12px;background:var(--soft);min-height:50px;padding:3px 4px 3px 14px;justify-content:space-between;gap:8px}
+#cli>div+div {margin-top:8px}
+#cli [role=status] {display:block;font-size:.9rem;color:var(--muted)}
+#cli [role=status]:not(:empty) {margin-top:8px}
+/* "Copied" on the button already shows success; this line stays for screen readers. */
+#cli [role=status].quiet {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#cli button {flex:none;min-width:60px;border-radius:8px;color:var(--accent);font-weight:700}
 code {overflow-wrap:anywhere;font-size:.94rem}
-#cli button {color:var(--accent);font-weight:700}
+#cli code {font-size:.86rem}
 #creator {padding-top:0}
 #creator a {color:var(--accent);text-decoration:none}
 @media(max-width:1120px) {
@@ -273,6 +298,9 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   :root {--bar-height:72px}
   .bar {gap:4px}
   .action {padding:0 16px;min-height:50px;gap:8px}
+}
+@media(max-width:1000px) {
+  .options {grid-template-columns:minmax(0,480px);justify-content:center}
 }
 @media(max-width:920px) {
   .hero {display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:34px 38px}
@@ -305,7 +333,6 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   figcaption {font-size:.8rem}
   figcaption button {padding:0 5px;gap:5px}
   .services {padding-block:16px}
-  .options a {margin-right:14px}
   ol li {padding-left:46px}
   summary {min-height:60px}
 }
@@ -334,7 +361,9 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   .secondary:hover,.repo:hover {background:color-mix(in srgb,var(--soft),var(--ink) 8%)}
   figcaption button[aria-pressed=false]:hover,#cli button:hover {color:var(--ink)}
   .actions .cli:hover,#creator a:hover {text-decoration-color:currentColor}
-  .options a:hover,#release:hover {color:var(--ink)}
+  #release:hover {color:var(--ink)}
+  .options footer a:hover {background:color-mix(in srgb,var(--soft),var(--ink) 8%)}
+  .options footer a:first-child:hover {background:#ffa782}
   .screen button:hover::after {box-shadow:inset 0 0 0 2px var(--orange)}
   fieldset label:has(input:not(:checked)):hover {background:var(--paper);color:var(--ink)}
   #links a:hover::after {transform:scaleX(1)}
@@ -384,11 +413,11 @@ code {overflow-wrap:anywhere;font-size:.94rem}
   @keyframes rise {from {opacity:0;translate:0 14px}}
   @supports (interpolate-size:allow-keywords) {
     details {interpolate-size:allow-keywords}
-    details::details-content {
+    details:not(.faq-item)::details-content {
       height:0;overflow:clip;opacity:0;
       transition:height 280ms var(--ease),opacity 180ms ease,content-visibility 280ms allow-discrete;
     }
-    details[open]::details-content {height:auto;opacity:1}
+    details:not(.faq-item)[open]::details-content {height:auto;opacity:1}
   }
 
   #viewer,#menu {

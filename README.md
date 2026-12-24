@@ -18,7 +18,7 @@
 
 ## 🌟 Overview
 
-**Skyc Downloader** is a universal, zero-cloud, client-side media downloader for Android, Windows Desktop, and CLI. It extracts watermark-free videos, high-resolution original photos, lossless FLAC & MP3 audio tracks, and carousels directly from 16+ platforms without routing personal data through remote intermediary servers.
+**Skyc Downloader** is a universal, zero-cloud, client-side media downloader for Android, Windows Desktop, and CLI. It extracts watermark-free videos, high-resolution original photos, MP3 audio, and carousels from 16 platforms. Skyc has no server of its own and reads most platforms straight from their official sites. Links from YouTube, TikTok, X, and TeraBox are sent to third-party services that find or prepare the file, and Instagram, Douyin, and RedNote use such a service only when their own page cannot be read.
 
 This repository (`elskyx/About-Skyc-Downloader`) hosts the official introducing landing website deployed on **GitHub Pages**:
 👉 **[https://elskyx.github.io/About-Skyc-Downloader/](https://elskyx.github.io/About-Skyc-Downloader/)**
@@ -32,7 +32,7 @@ This repository (`elskyx/About-Skyc-Downloader`) hosts the official introducing 
   - 🤖 **Android**: Native share-sheet integration, quick save overlay, Material dynamic theming.
   - 🪟 **Windows Desktop (Tauri v2 + Rust)**: Native sub-15MB footprint, drag-and-drop links, batch multi-threading.
   - ⚡ **CLI (Node.js / npm)**: Headless terminal utility (`npm i -g @elskyx/skyc`), pipeable JSON outputs for scripts.
-- **Platform Support**: TikTok, Instagram, YouTube, Spotify, Pinterest, X/Twitter, Facebook, Threads, SoundCloud, Bilibili, Reddit, Douyin, XiaoHongShu, Bandcamp, Pixiv, and TeraBox.
+- **Platform Support**: TikTok, Instagram, YouTube, Spotify, Apple Music, Pinterest, X/Twitter, Facebook, Threads, Bilibili, Reddit, Douyin, RedNote (Xiaohongshu), Bandcamp, Pixiv, and TeraBox. Spotify and Apple Music offer official previews of about 30 seconds only, because full songs are DRM-protected. RedNote often refuses links, so its downloads may fail.
 - **Mori-Inspired Design**: Built with warm linen tones, fluid canvas animations, and zero-dependency vanilla web standards.
 
 ---

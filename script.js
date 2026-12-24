@@ -200,11 +200,52 @@ function openLinkedPlatform() {
 addEventListener('hashchange', openLinkedPlatform);
 openLinkedPlatform();
 
+// One answer open at a time, animated in both directions in every browser.
+const questions = [...document.querySelectorAll('.faq-item')];
+function setQuestion(item, open) {
+  const answer = item.querySelector('.faq-answer');
+  // Read the current size first, so a second click reverses from mid-way.
+  const height = item.open ? answer.offsetHeight : 0;
+  const opacity = item.open ? getComputedStyle(answer).opacity : 0;
+  for (const animation of answer.getAnimations()) animation.cancel();
+  item.classList.toggle('closing', !open);
+  if (motion.matches) {
+    item.classList.remove('closing');
+    item.open = open;
+    return;
+  }
+  item.open = true;
+  const animation = answer.animate({
+    height: [height + 'px', (open ? answer.offsetHeight : 0) + 'px'],
+    opacity: [opacity, open ? 1 : 0]
+  }, { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+  animation.onfinish = () => {
+    item.open = open;
+    item.classList.remove('closing');
+    animation.cancel();
+  };
+}
+for (const item of questions) {
+  // Without this script, name="faq" keeps the group exclusive. It would also snap the old answer shut.
+  item.removeAttribute('name');
+  item.querySelector('summary').onclick = event => {
+    event.preventDefault();
+    const open = !item.open || item.classList.contains('closing');
+    if (open) {
+      for (const other of questions) {
+        if (other !== item && other.open && !other.classList.contains('closing')) setQuestion(other, false);
+      }
+    }
+    setQuestion(item, open);
+  };
+}
+
 for (const button of document.querySelectorAll('#cli button')) {
   button.onclick = async () => {
     const status = document.querySelector('#cli [role=status]');
     try {
       await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+      status.classList.add('quiet');
       status.textContent = 'Command copied.';
       clearTimeout(button.resetTimer);
       button.textContent = 'Copied';
@@ -213,6 +254,7 @@ for (const button of document.querySelectorAll('#cli button')) {
         if (status.textContent === 'Command copied.') status.textContent = '';
       }, 1800);
     } catch {
+      status.classList.remove('quiet');
       status.textContent = 'Select the command and copy it manually.';
     }
   };
