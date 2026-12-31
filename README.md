@@ -47,3 +47,8 @@ Plain HTML, CSS, and JavaScript. No build step, no framework. Open `index.html` 
 GPL-3.0. See [LICENSE](LICENSE).
 
 Built by [elskyx](https://github.com/elskyx).
+
+
+## Forking & Use Permission
+
+Forking, copying, redistributing, or reusing this project requires prior written permission from Rizky Dwi Putra Piliang (elskyx / Zennn Dev). Contact: Telegram @elskyyyx or Instagram @zennndev.id. Use permitted by this repository's license remains allowed; written permission is required for any use beyond that license.
