@@ -30,7 +30,7 @@ This repository hosts the official showcase website, deployed on GitHub Pages wi
 
 ## Platforms
 
-TikTok, Instagram, YouTube, Spotify, Apple Music, Pinterest, X, Reddit, Pixiv, Bilibili, SoundCloud, Facebook, Threads, Douyin, XiaoHongShu, and TeraBox — with video, audio, and photo filters on the site.
+TikTok, Instagram, YouTube, Spotify, Apple Music, Pinterest, X, Reddit, Pixiv, Bilibili, Facebook, Threads, Twitch Clips, Dailymotion, SnackVideo, and TeraBox — with video, audio, and photo filters on the site.
 
 ## How it works
 
